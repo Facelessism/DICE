@@ -1,0 +1,39 @@
+{
+  "schema": "dice.document/v1",
+  "type": "document",
+  "children": [
+    {
+      "type": "heading",
+      "level": 1,
+      "children": [
+        {
+          "type": "text",
+          "value": "Hello, DICE"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "value": "This is the first document processed by DICE."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "strong",
+          "children": [
+            {
+              "type": "text",
+              "value": "Documents in, structured representation out."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
