@@ -1,8 +1,8 @@
 
 import { describe, expect, it } from "vitest"
-import { HTMLRenderer } from "../../src/core/renderers/html/html"
-import { MarkdownParser } from "../../src/core/parsers/markdown/markdown"
-import { createDocument } from "../../src/core/document/document"
+import { HTMLRenderer } from "../../src/core/renderers/html/html.js"
+import { MarkdownParser } from "../../src/core/parsers/markdown/markdown.js"
+import { createDocument } from "../../src/core/document/document.js"
 
 const renderer = new HTMLRenderer()
 
@@ -152,5 +152,38 @@ describe("HTMLRenderer", () => {
       "<h1>DICE</h1>\n<p>A <strong>document</strong> engine.</p>"
     )
   })
-})
 
+  it("rejects executable URL schemes", async () => {
+    const document = createDocument([{
+      type: "paragraph",
+      children: [{
+        type: "link",
+        url: "javascript:alert(1)",
+        children: [{ type: "text", value: "Run" }]
+      }]
+    }])
+    await expect(renderer.render(document)).rejects.toThrow("Unsafe URL scheme")
+  })
+
+  it("renders images, strikethrough and hard breaks", async () => {
+    const document = createDocument([{
+      type: "paragraph",
+      children: [
+        { type: "image", url: "/image.png", alt: "diagram" },
+        { type: "delete", children: [{ type: "text", value: "removed" }] },
+        { type: "hardBreak" }
+      ]
+    }])
+    expect(await renderer.render(document)).toBe(
+      '<p><img src="/image.png" alt="diagram"><del>removed</del><br></p>'
+    )
+  })
+
+  it("rejects malformed IR before rendering", async () => {
+    await expect(renderer.render({
+      schema: "dice.document/v1",
+      type: "document",
+      children: [{ type: "heading", level: 9, children: [] }]
+    } as never)).rejects.toThrow("Invalid DICE document")
+  })
+})

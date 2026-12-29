@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
-import type { Parser } from "../../src/core/contracts/parser"
-import type { Processor } from "../../src/core/contracts/processor"
-import type { Renderer } from "../../src/core/contracts/renderer"
-import { createDocument } from "../../src/core/document/document"
-import { PipelineError } from "../../src/core/pipeline/errors"
-import { createPipeline } from "../../src/core/pipeline/pipeline"
+import type { Parser } from "../../src/core/contracts/parser.js"
+import type { Processor } from "../../src/core/contracts/processor.js"
+import type { Renderer } from "../../src/core/contracts/renderer.js"
+import { createDocument } from "../../src/core/document/document.js"
+import { PipelineError } from "../../src/core/pipeline/errors.js"
+import { createPipeline } from "../../src/core/pipeline/pipeline.js"
 
 const document = createDocument([
   {
@@ -234,5 +234,37 @@ describe("Pipeline", () => {
       expect(error).toBeInstanceOf(PipelineError)
       expect((error as PipelineError).cause).toBe(cause)
     }
+  })
+
+  it("rejects invalid parser output", async () => {
+    const parser: Parser = {
+      id: "broken-parser",
+      async parse() {
+        return { schema: "wrong", type: "document", children: [] } as never
+      }
+    }
+    const renderer: Renderer = {
+      id: "renderer",
+      async render() { return "output" }
+    }
+    await expect(createPipeline({ parser, renderer }).run("input"))
+      .rejects.toThrow("Invalid DICE document after parser")
+  })
+
+  it("rejects invalid processor output", async () => {
+    const parser: Parser = {
+      id: "parser",
+      async parse() { return document }
+    }
+    const processor: Processor = {
+      id: "broken-processor",
+      async process() { return { schema: "wrong" } as never }
+    }
+    const renderer: Renderer = {
+      id: "renderer",
+      async render() { return "output" }
+    }
+    await expect(createPipeline({ parser, processors: [processor], renderer }).run("input"))
+      .rejects.toThrow("Invalid DICE document after processor")
   })
 })

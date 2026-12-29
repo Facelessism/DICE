@@ -24,6 +24,11 @@ export type StrongNode = {
   children: InlineNode[]
 }
 
+export type DeleteNode = {
+  type: "delete"
+  children: InlineNode[]
+}
+
 export type LinkNode = {
   type: "link"
   url: string
@@ -31,9 +36,20 @@ export type LinkNode = {
   children: InlineNode[]
 }
 
+export type ImageNode = {
+  type: "image"
+  url: string
+  title?: string
+  alt: string
+}
+
 export type InlineCodeNode = {
   type: "inlineCode"
   value: string
+}
+
+export type HardBreakNode = {
+  type: "hardBreak"
 }
 
 export type CodeBlockNode = {
@@ -50,6 +66,7 @@ export type ListItemNode = {
 export type ListNode = {
   type: "list"
   ordered: boolean
+  start?: number
   children: ListItemNode[]
 }
 
@@ -66,8 +83,11 @@ export type InlineNode =
   | TextNode
   | EmphasisNode
   | StrongNode
+  | DeleteNode
   | LinkNode
+  | ImageNode
   | InlineCodeNode
+  | HardBreakNode
 
 export type BlockNode =
   | HeadingNode
@@ -82,3 +102,4 @@ export type Document = {
   type: "document"
   children: BlockNode[]
 }
+

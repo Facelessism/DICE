@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { MarkdownParser } from "../../src/core/parsers/markdown/markdown"
-import { documentSchema } from "../../src/core/document/schema"
+import { MarkdownParser } from "../../src/core/parsers/markdown/markdown.js"
+import { documentSchema } from "../../src/core/document/schema.js"
 
 const parser = new MarkdownParser()
 
@@ -157,5 +157,40 @@ describe("MarkdownParser", () => {
     )
 
     expect(documentSchema.safeParse(document).success).toBe(true)
+  })
+
+  it("parses images, strikethrough and hard breaks", async () => {
+    const document = await parser.parse("![diagram](https://example.com/a.png)\n\n~~removed~~  \nnext")
+    expect(document.children[0]).toEqual({
+      type: "paragraph",
+      children: [{
+        type: "image",
+        url: "https://example.com/a.png",
+        alt: "diagram"
+      }]
+    })
+    expect(document.children[1]).toEqual({
+      type: "paragraph",
+      children: [
+        { type: "delete", children: [{ type: "text", value: "removed" }] },
+        { type: "hardBreak" },
+        { type: "text", value: "next" }
+      ]
+    })
+  })
+
+  it("preserves ordered-list start values", async () => {
+    const document = await parser.parse("3. Third\n4. Fourth")
+    expect(document.children[0]).toMatchObject({ type: "list", ordered: true, start: 3 })
+  })
+
+  it("fails explicitly for unsupported block syntax", async () => {
+    await expect(parser.parse("| A | B |\n| - | - |\n| 1 | 2 |"))
+      .rejects.toThrow('Unsupported block Markdown token "table"')
+  })
+
+  it("fails explicitly for raw HTML", async () => {
+    await expect(parser.parse("<div>content</div>"))
+      .rejects.toThrow('Unsupported block Markdown token "html"')
   })
 })

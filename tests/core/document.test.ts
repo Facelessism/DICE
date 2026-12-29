@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { createDocument } from "../../src/core/document/document"
-import { documentSchema } from "../../src/core/document/schema"
+import { createDocument } from "../../src/core/document/document.js"
+import { documentSchema } from "../../src/core/document/schema.js"
 
 const validDocument = createDocument([
   {

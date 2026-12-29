@@ -1,7 +1,8 @@
+#!/usr/bin/env node
 
-import { runParse } from "./commands/parse"
-import { runRender } from "./commands/render"
-import { CLIError } from "./errors"
+import { runParse } from "./commands/parse.js"
+import { runRender } from "./commands/render.js"
+import { CLIError } from "./errors.js"
 
 const commands: Record<string, (args: string[]) => Promise<void>> = {
   parse: runParse,
@@ -22,7 +23,6 @@ Commands:
 Options:
   --output, -o <file>      Write output to a file
   --format <format>        Select output format (html)
-  --json                   Output DICE IR as JSON
   --help                   Show this help message
 `)
 }

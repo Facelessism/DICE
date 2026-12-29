@@ -1,4 +1,4 @@
-import type { BlockNode, Document } from "./nodes"
+import type { BlockNode, Document } from "./nodes.js"
 
 export const DOCUMENT_SCHEMA = "dice.document/v1" as const
 

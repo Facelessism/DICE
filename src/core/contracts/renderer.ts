@@ -1,4 +1,4 @@
-import type { Document } from "../document/nodes"
+import type { Document } from "../document/nodes.js"
 
 export interface Renderer<TOutput = string> {
   readonly id: string

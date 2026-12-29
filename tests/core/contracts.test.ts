@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
-import type { Parser } from "../../src/core/contracts/parser"
-import type { Processor } from "../../src/core/contracts/processor"
-import type { Renderer } from "../../src/core/contracts/renderer"
-import type { Plugin } from "../../src/core/contracts/plugin"
-import { createDocument } from "../../src/core/document/document"
+import type { Parser } from "../../src/core/contracts/parser.js"
+import type { Processor } from "../../src/core/contracts/processor.js"
+import type { Renderer } from "../../src/core/contracts/renderer.js"
+import type { Plugin } from "../../src/core/contracts/plugin.js"
+import type { Document } from "../../src/core/document/nodes.js"
+import { createDocument } from "../../src/core/document/document.js"
 
 describe("Core contracts", () => {
   it("defines a parser contract", async () => {
@@ -21,7 +22,7 @@ describe("Core contracts", () => {
   it("defines a processor contract", async () => {
     const processor: Processor = {
       id: "test-processor",
-      async process(document) {
+      async process(document: Document) {
         return document
       }
     }

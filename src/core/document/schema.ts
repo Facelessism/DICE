@@ -8,14 +8,9 @@ const text = z.object({
 const inline: z.ZodTypeAny = z.lazy(() =>
   z.discriminatedUnion("type", [
     text,
-    z.object({
-      type: z.literal("emphasis"),
-      children: z.array(inline).min(1)
-    }).strict(),
-    z.object({
-      type: z.literal("strong"),
-      children: z.array(inline).min(1)
-    }).strict(),
+    z.object({ type: z.literal("emphasis"), children: z.array(inline).min(1) }).strict(),
+    z.object({ type: z.literal("strong"), children: z.array(inline).min(1) }).strict(),
+    z.object({ type: z.literal("delete"), children: z.array(inline).min(1) }).strict(),
     z.object({
       type: z.literal("link"),
       url: z.string().min(1),
@@ -23,9 +18,13 @@ const inline: z.ZodTypeAny = z.lazy(() =>
       children: z.array(inline).min(1)
     }).strict(),
     z.object({
-      type: z.literal("inlineCode"),
-      value: z.string()
-    }).strict()
+      type: z.literal("image"),
+      url: z.string().min(1),
+      title: z.string().optional(),
+      alt: z.string()
+    }).strict(),
+    z.object({ type: z.literal("inlineCode"), value: z.string() }).strict(),
+    z.object({ type: z.literal("hardBreak") }).strict()
   ])
 )
 
@@ -36,10 +35,7 @@ const block: z.ZodTypeAny = z.lazy(() =>
       level: z.number().int().min(1).max(6),
       children: z.array(inline).min(1)
     }).strict(),
-    z.object({
-      type: z.literal("paragraph"),
-      children: z.array(inline).min(1)
-    }).strict(),
+    z.object({ type: z.literal("paragraph"), children: z.array(inline).min(1) }).strict(),
     z.object({
       type: z.literal("codeBlock"),
       language: z.string().min(1).optional(),
@@ -48,20 +44,14 @@ const block: z.ZodTypeAny = z.lazy(() =>
     z.object({
       type: z.literal("list"),
       ordered: z.boolean(),
-      children: z.array(
-        z.object({
-          type: z.literal("listItem"),
-          children: z.array(block).min(1)
-        }).strict()
-      ).min(1)
+      start: z.number().int().positive().optional(),
+      children: z.array(z.object({
+        type: z.literal("listItem"),
+        children: z.array(block).min(1)
+      }).strict()).min(1)
     }).strict(),
-    z.object({
-      type: z.literal("quote"),
-      children: z.array(block).min(1)
-    }).strict(),
-    z.object({
-      type: z.literal("thematicBreak")
-    }).strict()
+    z.object({ type: z.literal("quote"), children: z.array(block).min(1) }).strict(),
+    z.object({ type: z.literal("thematicBreak") }).strict()
   ])
 )
 
@@ -70,3 +60,4 @@ export const documentSchema = z.object({
   type: z.literal("document"),
   children: z.array(block)
 }).strict()
+
